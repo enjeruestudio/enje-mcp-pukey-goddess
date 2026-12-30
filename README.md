@@ -52,8 +52,7 @@ El mod y la extensión se hablan con archivos dentro de tu equipo, en `AppData\L
 
 El MCP es gratis y completo para todo el mundo. Si te gustó, puedes invitar a un trago al autor:
 
-<!-- DONACIONES: falta el enlace de ENJERUNIEH -->
-*Enlace disponible muy pronto.*
+**[☕ Apóyame en Ko-fi](https://ko-fi.com/enjerunieh)**
 
 Donar no desbloquea nada: ni funciones, ni versiones antes de tiempo.
 
@@ -73,5 +72,7 @@ An MCP server and UE4SS mod that lets Claude play **PUKEY GODDESS SHOT TRICK** w
 2. With the game closed, extract [UE4SS experimental v4](https://github.com/UE4SS-RE/RE-UE4SS/releases/tag/experimental-latest) into `PUKEY_GODDESS_SHOT_TRICK\Binaries\Win64`.
 3. Copy the `EnjeMCP` folder from the mod zip into `Win64\ue4ss\Mods`.
 4. Open the `.mcpb` file with Claude Desktop, start the game and ask Claude to look at your game.
+
+If you enjoy it, you can [support me on Ko-fi](https://ko-fi.com/enjerunieh). Donations unlock nothing: everyone gets the full version.
 
 Free for noncommercial use. Unofficial fan project, not affiliated with the game's developers or Anthropic.
