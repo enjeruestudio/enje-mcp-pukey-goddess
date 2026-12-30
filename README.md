@@ -6,6 +6,10 @@ Autor: **ENJERUNIEH** · Windows · Versión 1.0.3 · [English below](#english)
 
 Conecta Claude con tu partida. Puede aconsejarte la mejor jugada, jugar unos turnos o llevar rondas enteras.
 
+[![Vídeo: una IA juega a Pukey Goddess y gana la ronda](docs/miniatura.jpg)](https://youtu.be/JpfK_i9LEDE)
+
+**[▶ Míralo ganar una ronda en 1 minuto](https://youtu.be/JpfK_i9LEDE)**
+
 ## Qué hace
 
 - **Juega rondas completas:** elige botellas, cartas y vasos, y responde a los trucos de Femme.
@@ -65,6 +69,8 @@ Proyecto de aficionado, sin relación con los creadores del juego ni con Anthrop
 ---
 
 ## English
+
+**[▶ Watch it win a round (1 min)](https://youtu.be/JpfK_i9LEDE)**
 
 An MCP server and UE4SS mod that lets Claude play **PUKEY GODDESS SHOT TRICK** with you on Windows: advice, single turns or whole rounds. The AI only sees what a player sees, so covered glasses stay covered. Tool texts are in Spanish; you can talk to Claude in any language.
 
