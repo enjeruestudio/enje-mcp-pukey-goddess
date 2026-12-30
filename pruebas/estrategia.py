@@ -26,3 +26,17 @@ assert(mejor({edicto=true,licores={-3,-3,9},vasos={[3]=9},femme=77}).vaso~=3)
 for _,j in ipairs(E.jugadas(c{mano={carta('Chequeo')},cartas_max=0})) do assert(j.tipo=='beber') end
 ''')
 print('estrategia: bien')
+L.execute('''
+local E,A=require('estrategia'),require('jugador')
+-- un 1 bendecido hasta 5 no es el 5 del reparto; uno tapado y bendecido sigue contando
+for _,w in ipairs(E.mundos({5,1,1},{[1]=5},nil,{[1]=5})) do assert(w.v[1]==5 and w.v[2]+w.v[3]==6) end
+local hay25; for _,w in ipairs(E.mundos({5,1,1},{},nil,{[1]=5})) do assert(w.v[1]==5 or w.v[1]==25); hay25=hay25 or w.v[1]==25 end; assert(hay25)
+-- ronda 17: el juego aún enseña 5 tras la segunda Bendición; no se bebe ese vaso
+local op={}; local function e(a,b) return {turno=21,espera='carta',yo={ebriedad=59,limite=65},femme={ebriedad=74,limite=78},monedas=466,truco_de_femme={activos={{nombre='Juicio final'},{nombre='Niebla mental'}}},
+ licores={{graduacion=5,nombre='Satavodka'},{graduacion=1,nombre='Lucifabsinthe'},{graduacion=1,nombre='Asmoretto'}},vasos={{vaso=1,graduacion=a},{vaso=2,graduacion=b},{vaso=3}},mano={}} end
+local x=e(1); A.bendice(x,op,1,5); x=e(1,5); A.bendice(x,op); assert(x.vasos[1].graduacion==5)
+A.bendice(x,op,1,5); x=e(5,5); local c=A.cuenta(x,x.truco_de_femme.activos,op); assert(c.vasos[1]==25,c.vasos[1]); assert(E.jugadas(c)[1].vaso~=1)
+x=e(25,5); c=A.cuenta(x,x.truco_de_femme.activos,op); assert(c.vasos[1]==25)
+x=e(5,5); x.turno=22; c=A.cuenta(x,x.truco_de_femme.activos,op); assert(c.vasos[1]==5 and not op.bend)
+''')
+print('bendiciones: bien')

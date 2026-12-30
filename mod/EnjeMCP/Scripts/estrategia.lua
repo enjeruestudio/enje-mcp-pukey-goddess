@@ -7,6 +7,7 @@ E.P = { justa = 0.5, sigue = 0.8, limite = 0.02 }
 local CARTA_DE = { Lucifabsinthe = 'Paraíso e Infierno', Belphemead = 'Campana del delirio', Asmoretto = 'Beso vomitivo', Satavodka = 'Rompevasos',
   Mamontreau = 'Bendición del diablo', Leviavit = 'Shot de reinicio', Beelzebourbon = 'Dopaje', Astatequila = 'Astatequila' }
 local EXITO_CAMPANA, MULTIPLICA = { 0.5, 0.7, 0.9, 1 }, { 2, 3, 4, 5 }
+E.MULTIPLICA = MULTIPLICA
 -- Por nivel: que el Chequeo enseñe otro vaso, que Dos manos quede en la mitad y los Chequeos que da el Rompevasos.
 local OTRO_VASO, MITAD, REGALA = { 0, 0.3, 0.6, 0.9 }, { 0, 0.1, 0.25, 0.5 }, { 0, 0.5, 1, 2 }
 
@@ -100,17 +101,20 @@ local function junta(l)
   return r
 end
 
-function E.mundos(licores, vasos, cambiados)
+--- por[i]: por cuánto multiplicó la Bendición el vaso i, para no tomar un 1 que pasó a 5 por el 5 del reparto.
+function E.mundos(licores, vasos, cambiados, por)
+  por = por or {}
+  local function sube(x, i) return por[i] and x > 0 and math.min(99, x * por[i]) or x end
   local hay = {}; if not cambiados then for _, g in ipairs(licores) do hay[g] = true end end
   local l = {}
   for _, p in ipairs(permutaciones(licores)) do
     local va = true
     -- Un vaso cambiado por una carta pudo ser cualquiera del reparto: no descarta nada, pero ahora vale lo que se ve.
-    for i, x in pairs(vasos) do if hay[x] and p[i] ~= x then va = false end end
-    if va then local v = {}; for i = 1, #p do v[i] = vasos[i] or p[i] end; l[#l + 1] = { p = 1, v = v } end
+    for i, x in pairs(vasos) do if por[i] and not cambiados then if sube(p[i], i) ~= x then va = false end elseif hay[x] and p[i] ~= x then va = false end end
+    if va then local v = {}; for i = 1, #p do v[i] = vasos[i] or sube(p[i], i) end; l[#l + 1] = { p = 1, v = v } end
   end
   -- Lo que se ve no cabe en el reparto: una carta cambió algún vaso por otro igual a los que ya había.
-  if #l == 0 then return not cambiados and E.mundos(licores, vasos, true) or nil end
+  if #l == 0 then return not cambiados and E.mundos(licores, vasos, true, por) or nil end
   for _, m in ipairs(l) do m.p = 1 / #l end
   return junta(l)
 end
@@ -123,7 +127,7 @@ E.MONEDA = { 0, 0.8, 0.8, 0.8 }
 --- Devuelve las jugadas ordenadas: { valor, que, tipo, nombre, vaso, vasos }.
 function E.jugadas(c)
   local N = #c.licores
-  local inicial = E.mundos(c.licores, c.vasos or {})
+  local inicial = E.mundos(c.licores, c.vasos or {}, nil, c.por)
   if not inicial then return {} end
   local W = E.W
   local mano = {}; for _, x in ipairs(c.mano or {}) do if x.se_puede then mano[#mano + 1] = x end end

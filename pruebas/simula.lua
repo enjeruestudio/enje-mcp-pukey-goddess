@@ -72,10 +72,12 @@ return function(op)
     local v = { table.unpack(licores) }; for i = 3, 2, -1 do local j = azar(i); v[i], v[j] = v[j], v[i] end
     for i = 1, 3 do v[i] = { nombre = v[i].nombre, g = v[i].graduacion * por } end
     local visto, bebo, bebe, listo, dop, mitad = {}, {}, {}, false, nil, false
+    local viejo = {} -- op.tarde: tras una Bendición el vaso sigue enseñando la graduación de antes, como en el juego
+    op.bend = nil
     local function quita(n) for i, x in ipairs(mano) do if x == n then table.remove(mano, i); break end end; if tiene('Impuesto al truco') then monedas = monedas - 100 end end
     local function femme(mios, dos) local l = {}; for i = 1, 3 do if not mios[i] then l[#l + 1] = i end end; if dos then bebe = l else bebe = { l[azar(#l)] } end end
     while not listo do
-      local vs = {}; for i = 1, 3 do vs[i] = { vaso = i, graduacion = visto[i] and v[i].g or nil } end
+      local vs = {}; for i = 1, 3 do vs[i] = { vaso = i, graduacion = visto[i] and (viejo[i] or v[i].g) or nil } end; viejo = {}
       local j = A.jugada(estado('carta', { licores = licores, vasos = vs }), op)
       if j.tipo == 'beber' then bebo = { j.vaso }; femme({ [j.vaso] = true }); listo = true
       else
@@ -85,8 +87,8 @@ return function(op)
           if azar() < ({ 0, 0.3, 0.6, 0.9 })[nv] then local l = {}; for i = 1, 3 do if not visto[i] then l[#l + 1] = i end end; if l[1] then visto[l[azar(#l)]] = true end end
         elseif j.nombre == 'Dopaje' then dop = nv; op.dopado = { turno = turno, nivel = nv }
         elseif j.nombre == 'Enfriamiento' then yo = math.max(0, yo - (nv == 4 and 10 or 8)); L = L - QUITA[nv]
-        elseif j.nombre == 'Paraíso e Infierno' then v[j.vaso] = { g = azar() < 0.5 and -3 or 9 }; visto[j.vaso] = true
-        elseif j.nombre == 'Bendición del diablo' then v[j.vaso].g = math.min(99, v[j.vaso].g * (nv + 1)); if not visto[j.vaso] then op.ciega = (op.ciega or 0) + 1 end
+        elseif j.nombre == 'Paraíso e Infierno' then if op.bend then op.bend[j.vaso] = nil end; v[j.vaso] = { g = azar() < 0.5 and -3 or 9 }; visto[j.vaso] = true
+        elseif j.nombre == 'Bendición del diablo' then if op.tarde then viejo[j.vaso] = v[j.vaso].g end; if A.bendice then A.bendice(estado('carta', { licores = licores, vasos = vs }), op, j.vaso, nv + 1) end; v[j.vaso].g = math.min(99, v[j.vaso].g * (nv + 1)); if not visto[j.vaso] then op.ciega = (op.ciega or 0) + 1 end
         elseif j.nombre == 'Rompevasos' then femme({ [j.vaso] = true }); listo = true; if nv == 4 then mano[#mano + 1] = 'Chequeo' end; if nv > 2 or nv == 2 and azar() < 0.5 then mano[#mano + 1] = 'Chequeo' end
         elseif j.nombre == 'Beso vomitivo' then op.besoHecho = true; bebo = {}; femme({ [j.vasos[1]] = true }); bebe[#bebe + 1] = j.vasos[1]; mano = { 'Chequeo', 'Chequeo' }; listo = true
         elseif j.nombre == 'Dos manos' then bebo = j.vasos; mitad = azar() < ({ 0, 0.1, 0.25, 0.5 })[nv]; femme({ [bebo[1]] = true, [bebo[2]] = true }); listo = true

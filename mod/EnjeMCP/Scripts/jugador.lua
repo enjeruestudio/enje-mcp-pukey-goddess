@@ -39,11 +39,26 @@ local function cuenta(e, trucos, op)
   end
   local function g(x) return BASE[x] and x * por or x end
   for i, d in ipairs(e.licores or {}) do c.licores[i] = g(d.graduacion); c.nombres[i] = d.nombre end
+  A.bendice(e, op)
+  if op.bend and op.bend.turno == e.turno and e.vasos then c.por = {}; for i, x in ipairs(e.vasos) do local b = op.bend[x.vaso]; if b then c.por[i] = b.por end end end
   if e.vasos then c.vasos = {}; for i, x in ipairs(e.vasos) do if x.graduacion then c.vasos[i] = g(x.graduacion) end end end
   return c, alta * por, baja * por
 end
 A.cuenta = cuenta
 
+--- Bendición del diablo: el juego tarda en poner la graduación nueva, y en un vaso tapado no se ve. Se recuerda lo que se hizo.
+--- Sin esto, tras la segunda Bendición se leía aún un 5 donde ya había un 25, y se bebió (ronda 17 de la partida real).
+function A.bendice(e, op, vaso, por)
+  if op.bend and op.bend.turno ~= e.turno then op.bend = nil end
+  for _, v in ipairs(e.vasos or {}) do
+    local b = op.bend and op.bend[v.vaso]
+    if b and b.visto and v.graduacion == b.visto then v.graduacion = math.min(99, b.visto * b.ultimo) end
+    if vaso and v.vaso == vaso then
+      op.bend = op.bend or { turno = e.turno }
+      op.bend[vaso] = { por = (b and b.por or 1) * por, ultimo = por, visto = v.graduacion and v.graduacion > 0 and v.graduacion or nil }
+    end
+  end
+end
 --- Las monedas que se perderían por pasar de 999 al jugar con estas botellas: gastarlas no cuesta nada.
 local function sobra(e)
   local suma, veces, rep = 0, {}, 1
@@ -468,11 +483,17 @@ function A.juega(op)
         elegido = j.vaso
       end
       M.nota(string.format('%s (%.2f).', j.que, j.valor))
+      if j.tipo == 'beber' and M.diario then M.diario({ bebo = j.vaso, vasos = e.vasos }) end
       if j.tipo == 'beber' then if q == 'vaso' then hace(M.elige_vaso, j.vaso) else hace(M.bebe, j.vaso) end
         M.mete(function() local n = J.estado(); if n.espera == 'vaso' and n.turno == e.turno and n.yo.ebriedad == e.yo.ebriedad then repetidas = repetidas + 1; end end)
       else
         local cara; if j.nombre == 'Paraíso e Infierno' then
           for _, x in ipairs(e.mano) do if x.nombre == j.nombre and (tonumber(x.nivel) or 1) >= 2 then cara = j.cara or 'agua' end end end
+        if j.nombre == 'Bendición del diablo' then
+          local n = 1; for _, x in ipairs(e.mano) do if x.nombre == j.nombre then n = math.min(4, tonumber(x.nivel) or 1) end end
+          A.bendice(e, op, j.vaso, E.MULTIPLICA[n])
+        elseif j.nombre == 'Paraíso e Infierno' and op.bend then op.bend[j.vaso] = nil end
+        if M.diario then M.diario({ carta = j.nombre, vaso = j.vaso, vasos = e.vasos }) end
         hace(M.usa, j.nombre, j.vaso, cara)
         A.apunta(e, op, j.nombre)
         if j.nombre == 'Beso vomitivo' then op.besoHecho = true end
