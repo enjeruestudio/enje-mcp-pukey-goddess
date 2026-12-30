@@ -3,7 +3,7 @@ local Buzon = require('buzon')
 local ordenes = require('ordenes')
 local J, M = require('juego'), require('manos')
 
-local VERSION = '1.0.3'
+local VERSION = '1.0.4'
 local carpeta = os.getenv('LOCALAPPDATA') .. '/PUKEY_GODDESS_SHOT_TRICK/EnjeMcp'
 local buzon = Buzon.abrir(carpeta)
 

@@ -54,13 +54,33 @@ end
 
 --- Imagen ligera mientras juega la IA: en segundo plano el juego puede bajar a 2 fotogramas por segundo, y todo espera por él.
 --- Solo cambia lo que se ve ahora; al volver a la normal se aplican otra vez los ajustes guardados del jugador.
+--- Al achicar la ventana, el juego apunta ese tamaño como si lo hubiera elegido el jugador: hay que recordar el suyo para devolverlo.
+local ANCHO, ALTO = 640, 360
+local pantalla
+local function recuerda(u)
+  local r = u:GetScreenResolution(); if r.X == ANCHO and r.Y == ALTO then return end
+  pantalla = { X = r.X, Y = r.Y, modo = u:GetFullscreenMode() }
+end
+local function devuelve(u)
+  local r, p = u:GetScreenResolution(), pantalla
+  -- Si el mod se recargó por el camino, vale lo último que confirmó el jugador.
+  if not p and r.X == ANCHO and r.Y == ALTO then
+    local c = u:GetLastConfirmedScreenResolution()
+    if c.X > ANCHO then p = { X = c.X, Y = c.Y, modo = u:GetLastConfirmedFullscreenMode() } end
+  end
+  if p then u:SetScreenResolution({ X = p.X, Y = p.Y }); u:SetFullscreenMode(p.modo) end
+  pantalla = nil
+end
+
 function M.imagen(ligera)
   local pc = uno('PlayerController'); if not pc then return end
   local function c(t) StaticFindObject('/Script/Engine.Default__KismetSystemLibrary'):ExecuteConsoleCommand(pc, t, pc) end
+  local u = uno('GameUserSettings')
   if ligera then
+    if u and not M.ligera then pcall(recuerda, u) end
     for _, n in ipairs({ 'Shadow', 'GlobalIllumination', 'Reflection', 'PostProcess', 'Effects', 'Shading', 'AntiAliasing', 'ViewDistance', 'Foliage' }) do c('sg.' .. n .. 'Quality 0') end
-    c('r.ScreenPercentage 25'); c('r.SetRes 640x360w'); c('t.MaxFPS 20') -- deja sitio a lo demás que haga el jugador en su ordenador
-  elseif ligera == false then c('t.MaxFPS 0'); local u = uno('GameUserSettings'); if u then u:ApplyNonResolutionSettings(); u:ApplyResolutionSettings(false) end end
+    c('r.ScreenPercentage 25'); c('r.SetRes ' .. ANCHO .. 'x' .. ALTO .. 'w'); c('t.MaxFPS 20') -- deja sitio a lo demás que haga el jugador en su ordenador
+  elseif ligera == false then c('t.MaxFPS 0'); if u then pcall(devuelve, u); u:ApplyNonResolutionSettings(); u:ApplyResolutionSettings(false) end end
   M.ligera = ligera and true or false
 end
 

@@ -2,7 +2,7 @@
 
 **Una IA que juega contigo a [PUKEY GODDESS SHOT TRICK](https://store.steampowered.com/app/4150720), sin ver los vasos tapados.**
 
-Autor: **ENJERUNIEH** · Windows · Versión 1.0.3 · [English below](#english)
+Autor: **ENJERUNIEH** · Windows · Versión 1.0.4 · [English below](#english)
 
 Conecta Claude con tu partida. Puede aconsejarte la mejor jugada, jugar unos turnos o llevar rondas enteras.
 
@@ -24,8 +24,8 @@ Conecta Claude con tu partida. Puede aconsejarte la mejor jugada, jugar unos tur
 **Antes de empezar, copia tu partida.** Está en `C:\Users\TU USUARIO\AppData\LocalLow\AllianceArts\PUKEY_GODDESS_SHOT_TRICK`.
 
 1. **UE4SS.** Con el juego cerrado, descarga la [versión experimental 4](https://github.com/UE4SS-RE/RE-UE4SS/releases/tag/experimental-latest) y descomprímela en `PUKEY_GODDESS_SHOT_TRICK\Binaries\Win64`. Para llegar: en Steam, clic derecho en el juego → Administrar → Ver archivos locales.
-2. **El mod.** Descarga `enje-mcp-pukey-mod-1.0.3.zip` de [Releases](../../releases/latest) y copia la carpeta `EnjeMCP` en `PUKEY_GODDESS_SHOT_TRICK\Binaries\Win64\ue4ss\Mods`.
-3. **La extensión.** Descarga `enje-mcp-pukey-1.0.3.mcpb`, ábrela con doble clic y acepta la instalación en Claude Desktop.
+2. **El mod.** Descarga el archivo `enje-mcp-pukey-mod-….zip` de [Releases](../../releases/latest) y copia la carpeta `EnjeMCP` en `PUKEY_GODDESS_SHOT_TRICK\Binaries\Win64\ue4ss\Mods`.
+3. **La extensión.** Descarga el archivo que acaba en `.mcpb`, ábrela con doble clic y acepta la instalación en Claude Desktop.
 4. **A jugar.** Abre el juego, entra en tu partida y pide algo a Claude.
 
 ## Qué puedes pedirle

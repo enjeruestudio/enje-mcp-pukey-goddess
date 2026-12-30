@@ -1,6 +1,6 @@
 {
   "name": "enje-mcp-pukey",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
   "author": "ENJERUNIEH",
   "scripts": { "probar": "node --test pruebas/*.test.js" },
