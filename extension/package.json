@@ -1,0 +1,8 @@
+{
+  "name": "enje-mcp-pukey",
+  "version": "1.0.2",
+  "private": true,
+  "author": "ENJERUNIEH",
+  "scripts": { "probar": "node --test pruebas/*.test.js" },
+  "dependencies": { "@modelcontextprotocol/sdk": "1.32.2", "zod": "4.6.7" }
+}
